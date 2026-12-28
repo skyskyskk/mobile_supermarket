@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">自选超市</string>
+    <string name="market_loading">正在读取本机数据…</string>
+    <string name="market_read_failed">无法读取本机数据。</string>
+    <string name="market_retry">重试</string>
+    <string name="market_write_failed">未能保存本次修改，请重试。</string>
+    <string name="checkout_empty">请选择要结算的商品。</string>
+    <string name="checkout_address">收货地址已失效，请重新选择。</string>
+    <string name="checkout_changed">购物车或价格已变动，请重新核对。</string>
+    <string name="checkout_unavailable">有商品已下架或不能兑换，请返回检查。</string>
+    <string name="checkout_stock">库存不足，请减少数量后重试。</string>
+    <string name="checkout_points">积分不足，本次未生成订单。</string>
 </resources>
