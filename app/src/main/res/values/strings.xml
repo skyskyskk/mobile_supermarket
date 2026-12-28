@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">自选超市</string>
+    <string name="app_name">YummyBox</string>
     <string name="market_loading">正在读取本机数据…</string>
     <string name="market_read_failed">无法读取本机数据。</string>
     <string name="market_retry">重试</string>

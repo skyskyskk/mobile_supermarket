@@ -216,7 +216,7 @@ private fun PrototypeFrame(
             }
         }
     ) { insets ->
-        Box(Modifier.fillMaxSize().padding(insets), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets), contentAlignment = Alignment.TopCenter) {
             key(role, page) {
                 Column(
                     Modifier.widthIn(max = 640.dp).fillMaxWidth().fillMaxHeight()
@@ -398,10 +398,10 @@ private fun BackRow(onBack: () -> Unit) {
 
 @Composable
 private fun Welcome(onLogin: () -> Unit, onRegister: () -> Unit) {
-    Heading("自选超市", "把喜欢的零食，装进今天的购物篮。", "SNACK MARKET")
+    Heading("YummyBox", "你喜欢的，这里都有", "WELCOME TO YUMMYBOX")
     Panel {
-        Text("欢迎光临", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("登录已有账号，或注册新账号开始挑选零食。", style = MaterialTheme.typography.bodyMedium,
+        Text("今天想吃点什么？", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text("登录已有账号，或注册新账号，美味零食等你带回家", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(4.dp))
         Button(onClick = onLogin, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("登录") }
@@ -428,7 +428,7 @@ private fun LoginForm(auth: AuthState, clearError: () -> Unit, onSubmit: (String
     var password by remember { mutableStateOf("") }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     BackRow { keyboard?.hide(); onBack() }
-    Heading("登录", "使用已有账号进入自选超市。", "欢迎回来")
+    Heading("登录", "使用已有账号进入 YummyBox。", "欢迎回来")
     Panel {
         OutlinedTextField(username, { username = it.take(24); clearError() }, Modifier.fillMaxWidth(), enabled = !auth.busy,
             label = { Text("账号") }, singleLine = true)
@@ -453,7 +453,7 @@ private fun RegisterForm(auth: AuthState, clearError: () -> Unit, onSubmit: (Str
     var confirmation by remember { mutableStateOf("") }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     BackRow { keyboard?.hide(); onBack() }
-    Heading("注册", "创建普通用户账号，注册成功后自动登录。", "新用户")
+    Heading("注册", "加入 YummyBox，注册成功后自动登录。", "新用户")
     Panel {
         OutlinedTextField(username, { username = it.take(24); clearError() }, Modifier.fillMaxWidth(), enabled = !auth.busy,
             label = { Text("账号") }, singleLine = true)
@@ -478,7 +478,7 @@ private fun RegisterForm(auth: AuthState, clearError: () -> Unit, onSubmit: (Str
 
 @Composable
 private fun Home(products: List<Product>, onRedeem: () -> Unit, onAdd: (Int) -> Unit) {
-    Heading("今天吃点什么？", "精选零食 · 随心挑选")
+    Heading("YummyBox", "今天想吃点什么？精选零食，随心挑选。")
     HomeCarousel()
     OutlinedButton(onClick = onRedeem, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
         OutlineIcon(MarketIcon.Coin, MaterialTheme.colorScheme.primary, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("去积分兑换专区")
@@ -639,7 +639,7 @@ private fun Line(label: String, value: String) {
 @Composable
 private fun Profile(admin: Boolean, account: Account?, points: Long, onRedeem: () -> Unit, onOrders: () -> Unit,
     onAddresses: () -> Unit, onEdit: () -> Unit, onSwitch: () -> Unit) {
-    Heading("我的", if (admin) "管理员" else "你的订单和积分都在这里。", if (admin) "自选超市" else null)
+    Heading("我的", if (admin) "管理员" else "你的订单和积分都在这里。", if (admin) "YummyBox" else null)
     account?.let {
         Panel {
             Line("账号", it.username)

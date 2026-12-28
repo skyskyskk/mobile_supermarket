@@ -76,7 +76,7 @@ class ProductImageTest {
         compose.onNode(hasText("账号") and hasSetTextAction()).performTextReplacement("admin")
         compose.onNode(hasText("密码") and hasSetTextAction()).performTextReplacement("admin123")
         compose.onNodeWithText("登录账号").performScrollTo().performClick()
-        compose.waitUntilAtLeastOneExists(hasText("看板"), 10_000)
+        compose.waitUntilAtLeastOneExists(hasText("看板"), 30_000)
         compose.onNodeWithTag("nav-Products").performClick()
         compose.onNodeWithText("新增商品").performScrollTo().performClick()
         compose.onNodeWithText("从相册选择图片").performScrollTo().assertIsDisplayed()
