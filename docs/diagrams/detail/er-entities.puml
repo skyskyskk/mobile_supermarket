@@ -1,0 +1,62 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam padding 4
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #3B5573
+  ArrowColor #3B5573
+  FontColor #1F2A37
+  HeaderBackgroundColor #FFFFFF
+  FontSize 14
+}
+skinparam note {
+  BackgroundColor #FFFFFF
+  BorderColor #8A94A6
+  FontColor #1F2A37
+  FontSize 12
+}
+
+entity "accounts 账户表" as accounts {
+  id : INTEGER <<PK>>
+}
+entity "addresses 收货地址表" as addresses {
+  id : INTEGER <<PK>>
+  ownerId : INTEGER <<FK>>
+}
+entity "cart_items 购物车表" as cart_items {
+  ownerId : INTEGER <<PK,FK>>
+  productId : INTEGER <<PK,FK>>
+}
+entity "products 商品表" as products {
+  id : INTEGER <<PK>>
+}
+entity "orders 订单表" as orders {
+  id : INTEGER <<PK>>
+  ownerId : INTEGER <<FK>>
+}
+entity "order_items 订单明细表" as order_items {
+  id : INTEGER <<PK>>
+  orderId : INTEGER <<FK>>
+}
+entity "points_ledger 积分流水表" as points_ledger {
+  id : INTEGER <<PK>>
+  orderId : INTEGER <<FK>>
+}
+note bottom of order_items
+  仅标注主键与外键；
+  字段类型、长度与约束见表 3-1 至表 3-7
+end note
+
+accounts ||--o{ addresses : 拥有
+accounts ||--o{ cart_items : 拥有
+accounts ||--o{ orders : 下单
+products ||--o{ cart_items : 对应
+orders ||--|{ order_items : 包含
+orders ||--o{ points_ledger : 产生
+products ||--o{ order_items : 快照引用
+@enduml

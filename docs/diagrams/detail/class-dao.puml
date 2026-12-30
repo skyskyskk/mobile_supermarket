@@ -1,0 +1,86 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam padding 5
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #3B5573
+  ArrowColor #3B5573
+  FontColor #1F2A37
+  HeaderBackgroundColor #FFFFFF
+  FontSize 14
+}
+hide empty members
+
+class "AccountDao 账户 DAO" as AccountDao <<interface>> {
+  + suspend find(username : String) : AccountRow?
+  + suspend insert(row : AccountRow) : Long
+  + suspend update(id : Int, nickname : String, name : String, phone : String) : Int
+}
+class "ShoppingDao 购物 DAO" as ShoppingDao <<interface>> {
+  + observeAddresses(owner : Int) : Flow<List<AddressRow>>
+  + suspend insertAddress(row : AddressRow) : Unit
+  + suspend updateAddress(id : Int, owner : Int, name : String, phone : String, address : String) : Int
+  + suspend deleteAddress(id : Int, owner : Int) : Unit
+  + observeCart(owner : Int) : Flow<List<CartRow>>
+  + suspend quantity(productId : Int, owner : Int) : Int?
+  + suspend putCart(row : CartRow) : Unit
+  + suspend removeFromCart(productId : Int, owner : Int) : Unit
+  + suspend currentCart(owner : Int) : List<CartRow>
+  + suspend address(id : Int, owner : Int) : AddressRow?
+}
+class "CommerceDao 商务 DAO" as CommerceDao <<interface>> {
+  + observeProducts() : Flow<List<ProductRow>>
+  + suspend productCount() : Int
+  + suspend getProducts(ids : Set<Int>) : List<ProductRow>
+  + suspend insertProducts(products : List<ProductRow>) : Unit
+  + suspend insertProduct(product : ProductRow) : Unit
+  + suspend updateProduct(product : ProductRow) : Int
+  + suspend deductStock(id : Int, quantity : Int) : Int
+  + observeOrders(owner : Int, admin : Boolean) : Flow<List<OrderRecord>>
+  + suspend existingOrder(requestId : String, owner : Int) : Int?
+  + suspend insertOrder(order : OrderRow) : Long
+  + suspend insertLines(lines : List<OrderLineRow>) : Unit
+  + suspend insertPoints(entries : List<PointsRow>) : Unit
+  + observePoints(owner : Int) : Flow<Long>
+  + suspend availablePoints(owner : Int) : Long
+  + suspend remindShipment(id : Int, owner : Int) : Int
+  + suspend markReminderRead(id : Int) : Unit
+  + suspend shipOrder(id : Int, time : Long) : Int
+}
+class "LocalAccounts 认证服务实现" as LocalAccounts {
+  - usernames : Regex
+  - derive(password : String, salt : ByteArray, sha256 : Boolean) : ByteArray
+  - create(username : String, password : String, admin : Boolean) : Account
+  + register(username : String, password : String) : SignInResult
+  + login(username : String, password : String) : SignInResult
+  + update(account : Account, profile : ProfileInfo) : Account
+  + shoppingFor(account : Account) : ShoppingRepository
+}
+class "RoomShoppingRepository 仓储实现" as Repo {
+  - owner : Int
+  - shopping : Flow<ShoppingState>
+  - initializeProducts() : Unit
+  + saveAddress(id : Int, delivery : Delivery) : Unit
+  + deleteAddress(id : Int) : Unit
+  + changeCart(productId : Int, delta : Int) : Unit
+  + removeFromCart(productId : Int) : Unit
+  + saveProduct(product : Product) : Unit
+  + submitCheckout(request : CheckoutRequest) : CheckoutResult
+  + remindShipment(orderId : Int) : Boolean
+  + markReminderRead(orderId : Int) : Unit
+  + shipOrder(orderId : Int) : Boolean
+}
+
+LocalAccounts ..|> Accounts : 实现（domain，见图 1-1）
+LocalAccounts ..> AccountDao : 访问
+LocalAccounts ..> MarketDatabase : 持有数据库（见图 1-2）
+Repo ..|> ShoppingRepository : 实现（domain，见图 1-1）
+Repo ..> ShoppingDao : 会话数据读写
+Repo --> CommerceDao : 商品 / 订单 / 积分读写
+Repo ..> MarketDatabase : 持有数据库（见图 1-2）
+@enduml

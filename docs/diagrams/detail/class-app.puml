@@ -1,0 +1,97 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam padding 5
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #3B5573
+  ArrowColor #3B5573
+  FontColor #1F2A37
+  HeaderBackgroundColor #FFFFFF
+  FontSize 14
+}
+skinparam note {
+  BackgroundColor #FFFFFF
+  BorderColor #8A94A6
+  FontColor #1F2A37
+  FontSize 12
+}
+hide empty members
+
+class "MarketApplication 应用入口" as App {
+  + accounts : Accounts
+}
+class "MainActivity 主界面" as Main {
+  + onCreate(savedInstanceState : Bundle?) : void
+}
+class "ShoppingViewModel 视图模型" as VM {
+  - authState : MutableStateFlow<AuthState>
+  - state : MutableStateFlow<ShoppingLoad>
+  - failures : Channel<Unit>
+  - writes : Mutex
+  - submitting : MutableStateFlow<Boolean>
+  + auth : StateFlow<AuthState>
+  + shopping : StateFlow<ShoppingLoad>
+  + writeFailures : Flow<Unit>
+  + isSubmitting : StateFlow<Boolean>
+  + authenticate(username : String, password : String, registering : Boolean) : void
+  + clearAuthError() : void
+  + signOut() : void
+  + load() : void
+  + saveProfile(profile : ProfileInfo, onSaved : () -> Unit) : void
+  + saveAddress(id : Int, delivery : Delivery) : void
+  + deleteAddress(id : Int) : void
+  + changeCart(productId : Int, delta : Int) : void
+  + removeFromCart(productId : Int) : void
+  + saveProduct(product : Product, onSaved : () -> Unit) : void
+  + remindShipment(orderId : Int, onSent : () -> Unit) : void
+  + readReminder(orderId : Int) : void
+  + shipOrder(orderId : Int) : void
+  + submit(request : CheckoutRequest, onResult : (CheckoutResult) -> Unit) : void
+  - write(block : suspend (ShoppingRepository) -> Unit) : void
+}
+class "ShoppingLoad 业务状态装载" as Load <<sealed>>
+class "ShoppingLoad.Loading" as LoadLoading <<dataObject>>
+class "ShoppingLoad.Failed" as LoadFailed <<dataObject>>
+class "ShoppingLoad.Ready" as LoadReady {
+  - shopping : ShoppingState
+}
+class "AccountError 账号错误码" as AccountError <<enumeration>> {
+  INVALID
+  TAKEN
+  DENIED
+  STORAGE
+}
+class "AuthState 认证状态" as AuthState {
+  - account : Account?
+  - busy : Boolean
+  - error : AccountError?
+}
+
+note right of App
+  Application 单例：
+  懒加载 LocalAccounts，
+  绑定 Room "market.db" 与迁移
+end note
+note bottom of VM
+  界面状态与事件唯一入口；
+  Mutex 串行化写操作；
+  submit 以 compareAndSet 防连点重复提交
+end note
+
+Main ..> App : application as MarketApplication 取 accounts
+Main ..> VM : viewModelFactory 创建并注入
+App ..> Accounts : 提供
+VM --> AuthState : 维护认证状态
+VM --> Load : 维护业务状态
+Load <|-- LoadLoading
+Load <|-- LoadFailed
+Load <|-- LoadReady
+AuthState --> AccountError : error
+AuthState --> Account : account（domain，见图 3-1）
+LoadReady --> ShoppingState : shopping（domain，见图 3-1）
+@enduml

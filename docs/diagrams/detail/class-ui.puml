@@ -1,0 +1,98 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam padding 5
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #3B5573
+  ArrowColor #3B5573
+  FontColor #1F2A37
+  HeaderBackgroundColor #FFFFFF
+  FontSize 14
+}
+hide empty members
+
+class "Page 页面路由" as Page <<enumeration>> {
+  Home
+  Categories
+  Cart
+  Profile
+  Dashboard
+  Products
+  AdminOrders
+  Redeem
+  MyOrders
+  OrderDetail
+  Checkout
+  Addresses
+  PickAddress
+  Edit
+  EditProfile
+  - title : String
+  - icon : MarketIcon
+}
+class "AuthPage 认证路由" as AuthPage <<enumeration>> {
+  Welcome
+  Login
+  Register
+}
+class "MarketIcon 线性图标" as MarketIcon <<enumeration>> {
+  Home
+  Grid
+  Cart
+  Person
+  Chart
+  Box
+  Orders
+  Back
+  Plus
+  Coin
+}
+class "SnackArt 商品插画配色" as SnackArt <<enumeration>> {
+  Chips
+  Soda
+  Nuts
+  Candy
+  - background : Color
+  - wrapper : Color
+  - trim : Color
+}
+class "MarketPrototype 界面组件集" as MP <<Composable 函数集>> {
+  + MarketPrototype(viewModel : ShoppingViewModel) : void
+  + PrototypeFrame(initialAdmin, shopping, viewModel, account) : void
+  + AuthFlow(auth, clearError, onSubmit) : void
+  + Welcome / LoginForm / RegisterForm : void
+  + Home / HomeCarousel / SnackGrid / Categories / SnackRow : void
+  + Cart / Line / Redeem / Checkout : void
+  + Profile / EditProfile / AddressBook : void
+  + Dashboard / Products / EditProduct : void
+  + Orders / OrderItemSummary / OrderDetail : void
+  + Heading / Section / LabelTag / Panel / Primary / Hero / BackRow / AuthError : void
+}
+class "MarketArtwork 绘制组件集" as Art <<Composable 函数集>> {
+  + OutlineIcon(icon : MarketIcon, tint : Color, modifier : Modifier) : void
+  + SnackIllustration(art : SnackArt, modifier : Modifier, duo : Boolean) : void
+}
+class "ProductImage 图片组件集" as PI <<Composable 函数集>> {
+  + rememberPickProductImage(onResult : (String?) -> Unit) : () -> Unit
+  + ProductImage(reference : String, description : String, modifier : Modifier, fallback) : void
+  + ProductArt(item : Product, modifier : Modifier) : void
+}
+class "Mobile_supermarketTheme 主题" as Theme <<Composable>> {
+  - MarketColors : lightColorScheme
+  + Mobile_supermarketTheme(content) : void
+}
+
+MP --> Page : detail / tab 路由
+MP --> AuthPage : 认证子路由
+MP ..> PI : 商品图片
+MP ..> Art : 图标与插画
+PI ..> SnackArt : 兜底插画
+Art --> MarketIcon : 图标枚举
+Art --> SnackArt : 插画配色
+Theme ..> MP : 根主题包裹
+@enduml

@@ -1,0 +1,49 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam padding 5
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #3B5573
+  ArrowColor #3B5573
+  FontColor #1F2A37
+  HeaderBackgroundColor #FFFFFF
+  FontSize 14
+}
+
+state "登录 / 注册 (AuthFlow)" as auth
+state "Home 首页\n（轮播 + 商品卡片 + 加购 FAB）" as home
+state "Categories 分类\n（分类清单 + 加购）" as categories
+state "Cart 购物车\n（数量步进 + 合计）" as cart
+state "Profile 我的\n（积分余额 / 入口列表）" as profile
+state "Redeem 积分兑换\n（选择单品与数量）" as redeem
+state "Checkout 确认订单\n（现金 + 兑换组合）" as checkout
+state "PickAddress 选择收货地址\n（AddressBook 选取模式）" as pick
+state "MyOrders 我的订单\n（可催发货）" as myorders
+state "Addresses 管理地址簿\n（增删改）" as addresses
+state "EditProfile 编辑个人信息" as editprofile
+state "提交结算 submitCheckout" as submit
+state "订单已保存\n（跳转我的订单 + Snackbar）" as done
+
+[*] --> auth
+auth --> home : 登录成功
+home --> categories : 底部导航
+home --> cart : 底部导航 / FAB
+home --> redeem : 积分兑换
+categories --> home : 底部导航
+categories --> cart : 底部导航
+cart --> home : 继续浏览
+cart --> checkout : 去结算（含购物车）
+profile --> redeem : 积分兑换
+profile --> myorders : 我的订单
+profile --> addresses : 管理地址簿
+profile --> editprofile : 编辑个人信息
+redeem --> checkout : 单品兑换
+checkout --> pick : 选择收货地址
+pick --> checkout : 选中返回
+checkout --> submit : 提交订单
+submit --> done : CheckoutResult.Success
+submit --> checkout : Rejected\n(Snackbar 提示原因)
+done --> myorders
+myorders --> auth : 退出登录
+@enduml

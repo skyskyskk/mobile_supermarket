@@ -1,0 +1,165 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam padding 5
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #3B5573
+  ArrowColor #3B5573
+  FontColor #1F2A37
+  HeaderBackgroundColor #FFFFFF
+  FontSize 14
+}
+skinparam note {
+  BackgroundColor #FFFFFF
+  BorderColor #8A94A6
+  FontColor #1F2A37
+  FontSize 12
+}
+hide empty members
+
+class "Account 用户" as Account {
+  - id : Int
+  - username : String
+  - admin : Boolean
+  - profile : ProfileInfo
+}
+class "ProfileInfo 个人资料" as ProfileInfo {
+  - nickname : String
+  - name : String
+  - phone : String
+}
+class "SignInResult 登录结果" as SignInResult <<sealed>>
+class "SignInResult.Success" as SignInSuccess {
+  - account : Account
+}
+class "SignInResult.Invalid" as SignInInvalid <<dataObject>>
+class "SignInResult.Taken" as SignInTaken <<dataObject>>
+class "SignInResult.Denied" as SignInDenied <<dataObject>>
+class "Accounts 认证服务接口" as Accounts <<interface>> {
+  + suspend register(username : String, password : String) : SignInResult
+  + suspend login(username : String, password : String) : SignInResult
+  + suspend update(account : Account, profile : ProfileInfo) : Account
+  + shoppingFor(account : Account) : ShoppingRepository
+}
+class "Product 商品" as Product {
+  - id : Int
+  - name : String
+  - note : String
+  - cents : Int
+  - category : String
+  - basePoints : Int
+  - stock : Int
+  - listed : Boolean
+  - imageUrl : String
+  + points : Int
+}
+class "OrderLine 订单明细" as OrderLine {
+  - productId : Int
+  - name : String
+  - quantity : Int
+  - unitCents : Int
+  - unitPoints : Int
+}
+class "MarketOrder 订单" as MarketOrder {
+  - id : Int
+  - lines : List<OrderLine>
+  - delivery : Delivery
+  - cashCents : Long
+  - pointsSpent : Long
+  - pointsEarned : Long
+  - shipped : Boolean
+  - reminded : Boolean
+  - reminderRead : Boolean
+  - createdAt : Long
+  - shippedAt : Long?
+}
+class "Delivery 收货快照" as Delivery {
+  - name : String
+  - phone : String
+  - address : String
+}
+class "SavedAddress 地址簿条目" as SavedAddress {
+  - id : Int
+  - delivery : Delivery
+}
+class "ShoppingState 会话状态" as ShoppingState {
+  - addresses : List<SavedAddress>
+  - cart : Map<Int, Int>
+  - products : List<Product>
+  - orders : List<MarketOrder>
+  - points : Long
+}
+class "CheckoutRequest 结算请求" as CheckoutRequest {
+  - requestId : String
+  - addressId : Int
+  - cash : Map<Int, Int>
+  - redeemed : Map<Int, Int>
+  - confirmedPrices : Map<Int, Int>
+  - confirmedPoints : Map<Int, Int>
+}
+class "CheckoutError 结算拒绝原因" as CheckoutError <<enumeration>> {
+  EMPTY
+  ADDRESS
+  CHANGED
+  UNAVAILABLE
+  STOCK
+  POINTS
+}
+class "CheckoutResult 结算结果" as CheckoutResult <<sealed>>
+class "CheckoutResult.Success" as CheckoutSuccess {
+  - orderId : Int
+}
+class "CheckoutResult.Rejected" as CheckoutRejected {
+  - reason : CheckoutError
+}
+class "Settlement 结算汇总" as Settlement {
+  - lines : List<OrderLine>
+  - cashCents : Long
+  - spent : Long
+  - earned : Long
+}
+note bottom of Settlement
+  顶层函数 calculateSettlement(lines : List<OrderLine>) : Settlement
+  负责现金合计、积分扣减与获得（实付分 / 100）计算
+end note
+class "ShoppingRepository 业务仓储接口" as ShoppingRepository <<interface>> {
+  + shopping : Flow<ShoppingState>
+  + suspend saveAddress(id : Int, delivery : Delivery) : Unit
+  + suspend deleteAddress(id : Int) : Unit
+  + suspend changeCart(productId : Int, delta : Int) : Unit
+  + suspend removeFromCart(productId : Int) : Unit
+  + suspend saveProduct(product : Product) : Unit
+  + suspend submitCheckout(request : CheckoutRequest) : CheckoutResult
+  + suspend remindShipment(orderId : Int) : Boolean
+  + suspend markReminderRead(orderId : Int) : Unit
+  + suspend shipOrder(orderId : Int) : Boolean
+}
+
+SignInResult <|-- SignInSuccess
+SignInResult <|-- SignInInvalid
+SignInResult <|-- SignInTaken
+SignInResult <|-- SignInDenied
+CheckoutResult <|-- CheckoutSuccess
+CheckoutResult <|-- CheckoutRejected
+Account "1" *-- "1" ProfileInfo : 内嵌资料
+Accounts ..> SignInResult : 返回
+Accounts ..> Account : 读写
+Accounts ..> ShoppingRepository : 创建会话仓储
+MarketOrder "1" *-- "1..*" OrderLine : 包含明细
+MarketOrder "1" *-- "1" Delivery : 收货快照
+SavedAddress "1" *-- "1" Delivery : 收货信息
+ShoppingState "1" o-- "0..*" SavedAddress : 地址簿
+ShoppingState "1" o-- "0..*" Product : 商品目录
+ShoppingState "1" o-- "0..*" MarketOrder : 订单列表
+CheckoutSuccess ..> CheckoutError : 拒绝时
+CheckoutRejected --> CheckoutError : reason
+Settlement ..> OrderLine : 汇总
+ShoppingRepository ..> ShoppingState : 观察流
+ShoppingRepository ..> CheckoutRequest : 入参
+ShoppingRepository ..> CheckoutResult : 返回
+@enduml

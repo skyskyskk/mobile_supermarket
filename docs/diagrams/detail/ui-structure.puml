@@ -1,0 +1,79 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam padding 5
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #3B5573
+  ArrowColor #3B5573
+  FontColor #1F2A37
+  HeaderBackgroundColor #FFFFFF
+  FontSize 14
+}
+
+component "MainActivity\n(ComponentActivity)" as act
+component "Mobile_supermarketTheme\n(固定浅色 Material3 主题)" as theme
+component "MarketPrototype\n(根界面：按登录态分流)" as root
+component "AuthFlow 认证流程\n(AuthPage: Welcome / Login / Register)" as auth
+component "Welcome 欢迎页" as welcome
+component "LoginForm 登录表单" as login
+component "RegisterForm 注册表单" as register
+component "AuthError 错误提示 (文本)" as autherr
+component "PrototypeFrame 主框架\n(Scaffold)" as frame
+component "顶栏：催发货提醒卡\n(ElevatedCard，管理员)" as topbar
+component "FAB 购物车入口\n(FloatingActionButton + BadgedBox 角标)" as fab
+component "底部导航 NavigationBar\n(NavigationBarItem × 4)" as navbar
+component "SnackbarHost 全局提示" as snackbar
+component "消费者端页面 (role = false)" as cust {
+  component "Home 首页" as pHome
+  component "Categories 分类" as pCat
+  component "Cart 购物车" as pCart
+  component "Profile 我的" as pProf
+  component "Redeem 积分兑换" as pRedeem
+  component "Checkout 确认订单" as pCheckout
+  component "Addresses / PickAddress 地址簿" as pAddr
+  component "MyOrders 我的订单" as pOrders
+  component "EditProfile 编辑个人信息" as pEditProf
+  component "地址表单对话框 (AlertDialog 新增/编辑)" as dlgAddr
+  component "删除地址确认对话框 (AlertDialog)" as dlgDel
+}
+component "管理员端页面 (role = true)" as admin {
+  component "Dashboard 店铺看板" as aDash
+  component "Products 商品管理" as aProd
+  component "EditProduct 商品编辑" as aEdit
+  component "AdminOrders 订单管理" as aOrd
+  component "OrderDetail 订单详情" as aDetail
+}
+
+act --> theme
+theme --> root
+root --> auth : 未登录
+auth --> welcome
+auth --> login
+auth --> register
+login ..> autherr : 登录失败
+register ..> autherr : 注册失败
+root --> frame : 已登录 (ShoppingLoad.Ready)
+frame --> topbar
+frame --> fab : 消费者 · 首页
+frame --> navbar : 二级页面隐藏
+frame --> snackbar
+frame --> cust : 普通用户
+frame --> admin : 管理员
+pHome --> pRedeem : 积分兑换
+pCart --> pCheckout : 去结算
+pProf --> pRedeem
+pProf --> pOrders
+pProf --> pAddr
+pProf --> pEditProf
+pRedeem --> pCheckout : 单品兑换
+pCheckout --> pAddr : 选择收货地址
+pAddr --> dlgAddr : 新增 / 编辑地址
+pAddr --> dlgDel : 删除地址
+aProd --> aEdit : 新增 / 编辑商品
+aOrd --> aDetail : 查看订单
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam padding 5
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #3B5573
+  ArrowColor #3B5573
+  FontColor #1F2A37
+  HeaderBackgroundColor #FFFFFF
+  FontSize 14
+}
+
+state "登录 (AuthFlow)" as auth
+state "Dashboard 店铺看板\n（待发货数 / 库存 / 汇总）" as dashboard
+state "Products 商品管理\n（商品清单）" as products
+state "EditProduct 商品编辑\n（新增 / 编辑：名称·价格·库存·积分·图片）" as edit
+state "AdminOrders 订单管理\n（催发货提醒卡置顶）" as orders
+state "OrderDetail 订单详情" as detail
+state "Profile 我的\n（管理员视图）" as profile
+state "标记发货 shipOrder" as ship
+
+[*] --> auth
+auth --> dashboard : 管理员登录
+dashboard --> products : 底部导航
+dashboard --> orders : 底部导航 / 查看订单
+products --> dashboard : 底部导航
+products --> orders : 底部导航
+products --> edit : 新增 / 编辑商品
+edit --> products : 保存完成
+orders --> dashboard : 底部导航
+orders --> detail : 点击订单
+orders --> ship : 订单行"标记发货"
+detail --> ship : 标记发货
+ship --> orders : shipped=1 · 提醒自动已读
+orders --> profile : 底部导航
+profile --> auth : 退出登录
+@enduml

@@ -1,0 +1,122 @@
+@startuml
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam padding 5
+skinparam shadowing false
+skinparam defaultFontName "Microsoft YaHei"
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #3B5573
+  ArrowColor #3B5573
+  FontColor #1F2A37
+  HeaderBackgroundColor #FFFFFF
+  FontSize 14
+}
+skinparam note {
+  BackgroundColor #FFFFFF
+  BorderColor #8A94A6
+  FontColor #1F2A37
+  FontSize 12
+}
+hide empty members
+
+class "AccountRow 账户行\n（表 accounts）" as AccountRow <<entity>> {
+  - id : Int
+  - username : String
+  - salt : ByteArray
+  - verifier : ByteArray
+  - admin : Boolean
+  - sha256 : Boolean
+  - nickname : String
+  - name : String
+  - phone : String
+  + model() : Account
+}
+class "AddressRow 地址行\n（表 addresses）" as AddressRow <<entity>> {
+  - id : Int
+  - ownerId : Int
+  - name : String
+  - phone : String
+  - address : String
+}
+class "CartRow 购物车行\n（表 cart_items）" as CartRow <<entity>> {
+  - ownerId : Int
+  - productId : Int
+  - quantity : Int
+}
+class "ProductRow 商品行\n（表 products）" as ProductRow <<entity>> {
+  - id : Int
+  - name : String
+  - note : String
+  - cents : Int
+  - category : String
+  - basePoints : Int
+  - stock : Int
+  - listed : Boolean
+  - imageUrl : String
+  + model() : Product
+}
+class "OrderRow 订单行\n（表 orders）" as OrderRow <<entity>> {
+  - id : Int
+  - requestId : String
+  - ownerId : Int
+  - cashCents : Long
+  - pointsSpent : Long
+  - pointsEarned : Long
+  - name : String
+  - phone : String
+  - address : String
+  - shipped : Boolean
+  - shippedAt : Long?
+  - reminded : Boolean
+  - reminderRead : Boolean
+  - createdAt : Long
+}
+class "OrderLineRow 订单明细行\n（表 order_items）" as OrderLineRow <<entity>> {
+  - id : Int
+  - orderId : Int
+  - productId : Int
+  - name : String
+  - quantity : Int
+  - unitCents : Int
+  - unitPoints : Int
+}
+class "PointsRow 积分流水行\n（表 points_ledger）" as PointsRow <<entity>> {
+  - id : Int
+  - orderId : Int
+  - delta : Long
+}
+class "OrderRecord 订单聚合" as OrderRecord {
+  - row : OrderRow
+  - items : List<OrderLineRow>
+  + model() : MarketOrder
+}
+class "MarketDatabase 数据库\n（market.db，version = 5）" as DB <<abstract>> {
+  + shoppingDao() : ShoppingDao
+  + commerceDao() : CommerceDao
+  + accountDao() : AccountDao
+}
+note bottom of DB
+  Room @Database 注册 7 张实体表；
+  自动迁移 1→2、2→3；匿名对象
+  accountMigration : Migration(3,4) 与
+  orderTimeMigration : Migration(4,5)
+end note
+
+DB ..> AccountRow : 注册实体
+DB ..> AddressRow : 注册实体
+DB ..> CartRow : 注册实体
+DB ..> ProductRow : 注册实体
+DB ..> OrderRow : 注册实体
+DB ..> OrderLineRow : 注册实体
+DB ..> PointsRow : 注册实体
+OrderRecord "1" *-- "1" OrderRow : @Embedded
+OrderRecord "1" o-- "1..*" OrderLineRow : @Relation
+OrderLineRow ..> OrderRow : orderId（物理外键，级联删除）
+PointsRow ..> OrderRow : orderId（物理外键）
+AddressRow ..> AccountRow : ownerId（逻辑外键）
+CartRow ..> AccountRow : ownerId（逻辑外键）
+OrderRow ..> AccountRow : ownerId（逻辑外键）
+@enduml
